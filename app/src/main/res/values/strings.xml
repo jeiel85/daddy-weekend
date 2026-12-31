@@ -1,3 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">주말 아빠 코스</string>
+    <string name="app_name">주말 코스</string>
+    <string name="share_label">갈 곳에 담기</string>
+    <string name="widget_label">주말 코스</string>
+    <string name="widget_description">가장 가까운 코스의 출발 시각과 집에 닿는 시각</string>
 </resources>

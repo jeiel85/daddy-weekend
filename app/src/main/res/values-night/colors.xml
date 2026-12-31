@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="window_background">#FF131312</color>
+    <color name="route">#FFFF7D54</color>
+    <color name="widget_back">#FF1F1F1D</color>
+    <color name="widget_text">#FFF1F1EC</color>
+    <color name="widget_soft">#FFB0B0A8</color>
+</resources>
