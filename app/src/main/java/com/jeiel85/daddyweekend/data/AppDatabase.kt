@@ -8,6 +8,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.jeiel85.daddyweekend.domain.OldCourse
+import com.jeiel85.daddyweekend.domain.OldMark
 import com.jeiel85.daddyweekend.domain.OldWeekend
 
 @Database(entities = [Child::class, Place::class, Outing::class, Stop::class, Pack::class], version = 2, exportSchema = true)
@@ -32,9 +33,9 @@ abstract class AppDatabase : RoomDatabase() {
         val FROM_1_TO_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 val columns = "title, steps, durationType, preparation, expectedCost, memo"
-                val read = { c: Cursor -> OldCourse(c.getString(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4), c.getString(5)) }
-                val made = db.read("SELECT $columns FROM course_templates WHERE isDefault = 0 ORDER BY id", read)
-                val saved = db.read("SELECT $columns FROM saved_courses ORDER BY date, id", read)
+                fun course(c: Cursor) = OldCourse(c.getString(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4), c.getString(5))
+                val made = db.read("SELECT $columns FROM course_templates WHERE isDefault = 0 ORDER BY id", ::course)
+                val saved = db.read("SELECT $columns, date, rating, wantToRepeat FROM saved_courses ORDER BY date, id") { course(it).copy(mark = OldMark(it.getLong(6), it.getInt(7), it.getInt(8) != 0)) }
                 listOf("family_profile", "course_templates", "saved_courses").forEach { db.execSQL("DROP TABLE $it") }
                 TABLES.forEach(db::execSQL)
                 (made + saved).map(OldWeekend::convert).forEachIndexed { i, course ->
