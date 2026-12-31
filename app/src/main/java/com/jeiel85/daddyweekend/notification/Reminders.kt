@@ -44,6 +44,7 @@ object Reminders {
     const val BEFORE = 60
     private const val EXTRA_CODE = "code"
     private const val HOUR = 3_600_000L
+    private val ABOUT_COURSE = setOf(ReminderType.EVE, ReminderType.START)
     private const val WINDOW = 10 * 60_000L
     /** 같은 알람을 하나 더 거는 번호. */
     private const val IDLE = 1_000_000
@@ -79,6 +80,11 @@ object Reminders {
         val waiting = before.filter { (code, at) -> code !in plan && at <= now && now - at < HOUR }
         (before.keys - plan.keys - waiting.keys).forEach { cancel(context, it) }
         plan.forEach { (code, at) -> schedule(context, code, at) }
+        // 나섰거나 지운 코스의 알림이 알림창에 남아 있으면 치운다.
+        val open = weekend.coming.filter { !it.outing.started }.map { it.outing.id }.toSet()
+        context.getSystemService(NotificationManager::class.java).let { manager ->
+            manager.activeNotifications.map { it.id }.filter { ReminderType.of(it) in ABOUT_COURSE && ReminderType.idOf(it) !in open }.forEach(manager::cancel)
+        }
         prefs.edit { clear(); (plan + waiting).forEach { (code, at) -> putLong(code.toString(), at) } }
     }
 

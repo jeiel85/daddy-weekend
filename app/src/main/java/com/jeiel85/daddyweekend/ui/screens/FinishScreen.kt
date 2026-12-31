@@ -95,7 +95,7 @@ fun FinishScreen(weekend: Weekend, actions: WeekendActions, go: Navigator, id: L
                 {
                     saving = true
                     val stops = course.stops.mapIndexedNotNull { i, stop -> if (answers[i] == SKIPPED) null else stop.copy(liked = Liked.entries.firstOrNull { it.label == answers[i] }) }
-                    actions.save(course.copy(outing = o.copy(done = true, cost = cost.toIntOrNull() ?: 0, memo = memo.trim(), photo = photo), stops = stops), { go.back() }, { saving = false })
+                    actions.save(course.copy(outing = o.copy(done = true, cost = cost.toIntOrNull() ?: 0, memo = memo.trim(), photo = photo), stops = stops), { actions.notify("'다녀온 날'에 남겼어요"); go.back() }, { saving = false })
                 },
                 Modifier.fillMaxWidth().padding(16.dp), enabled = went && !saving,
             )

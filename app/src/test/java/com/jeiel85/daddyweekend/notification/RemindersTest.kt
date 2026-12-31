@@ -88,6 +88,16 @@ class RemindersTest {
     }
 
     @Test
+    fun leavingClearsTheNotice() {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        Reminders.show(context, start, ReminderText("제목", "글"))
+        Reminders.sync(context, w, Settings(), now)
+        assertEquals(1, shadowOf(manager).size())
+        Reminders.sync(context, Samples.at(Samples.outside, Samples.SATURDAY, "09:42"), Settings(), Samples.millis(Samples.SATURDAY, "09:42"))
+        assertEquals(0, shadowOf(manager).size())
+    }
+
+    @Test
     fun widgetShowsTheNearestCourse() {
         assertEquals("5월 15일 토요일 나무숲 과학관, 해오름 어린이 공원" to "오전 9:30 출발 · 오후 4:05 집 도착", WeekendWidget.text(w))
         assertEquals("다음: 버들 칼국수", WeekendWidget.text(Samples.at(Samples.outside, Samples.SATURDAY, "13:10")).second)
