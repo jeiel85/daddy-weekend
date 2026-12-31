@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "daddy-weekend"
+rootProject.name = "Daddy Weekend"
 
 include(":app")
