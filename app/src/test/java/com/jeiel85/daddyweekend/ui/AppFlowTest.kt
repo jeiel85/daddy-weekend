@@ -188,6 +188,26 @@ class AppFlowTest {
     }
 
     @Test
+    fun confirmingARestoreKeepsItsPhotos() {
+        val photo = app.store.importStream(byteArrayOf(1, 2, 3).inputStream()).name
+        val course = Course(Outing(date = Days.plus(today, -1), done = true, photo = photo), listOf(Stop(name = "공원")))
+        keep(course)
+        val file = java.io.File(app.cacheDir, "b.zip").apply { outputStream().use { com.jeiel85.daddyweekend.data.BackupZip.write(it, data(), app.store, 1) } }
+        runBlocking { app.repository.replaceAll(WeekendData()) }
+        open()
+        // 어느 쪽이 먼저 잠금을 얻느냐에 달린 일이라, 되살리기가 기다리는 사이에 취소가 끼어들게 한다.
+        runBlocking { app.photoLock.lock() }
+        scenario!!.onActivity { ViewModelProvider(it)[com.jeiel85.daddyweekend.viewmodel.WeekendViewModel::class.java].restoreRequest.value = app.files.open(android.net.Uri.fromFile(file)) }
+        tap("되살리기")
+        val folder = java.io.File(app.cacheDir, "restore")
+        rule.waitForIdle()
+        assertTrue("확인한 뒤에는 풀어 둔 파일이 남아 있다", folder.isDirectory)
+        app.photoLock.unlock()
+        wait("되살아나기를") { data().photos.isNotEmpty() }
+        assertTrue(app.store.file(data().photos.single()).isFile)
+    }
+
+    @Test
     fun writeAChild() {
         open()
         tap("더보기")

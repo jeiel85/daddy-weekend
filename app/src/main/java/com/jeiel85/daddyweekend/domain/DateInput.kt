@@ -43,11 +43,18 @@ object DateInput {
         return Days.format(year, parts[1].toInt(), parts[2].toInt()).takeIf(::isValid)
     }
 
-    /** 앞날을 적는 칸. 연도를 줄이거나 빼서 지난 날로 읽히면 다가오는 날로 본다("331228" → 2033, "3월 1일" → 다음 3월 1일). */
+    /**
+     * 앞날을 적는 칸. 연도 없이 적은 날이 이미 지났으면 다음 해로 본다("3월 1일" → 다음 3월 1일). 두 자리 연도가 지난 세기로 읽히면 이번 세기로 고친다.
+     * 연도까지 적었거나 "어제"처럼 말로 적은 지난 날은 그대로 둔다. 다녀온 날을 나중에 적을 수도 있다.
+     */
     fun parseAhead(raw: String, today: String): String? {
         val date = parseLoose(raw, today) ?: return null
-        if (date > today || date.take(4) in raw) return date
-        return if (date < "2000") Days.plusMonths(date, 1200) else if (date.take(4) == today.take(4)) Days.plusMonths(date, 12) else date
+        return when {
+            date >= today -> date
+            MONTH_DAY.matches(raw.trim()) -> Days.plusMonths(date, 12)
+            date < "2000" && date.take(4) !in raw -> Days.plusMonths(date, 1200)
+            else -> date
+        }
     }
 
     fun isLeapYear(year: Int): Boolean = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0

@@ -201,6 +201,15 @@ class CourseTest {
     }
 
     @Test
+    fun readsDatesAhead() {
+        fun read(t: String) = DateInput.parseAhead(t, "2026-12-31")
+        assertEquals(listOf("2026-12-31", "2026-12-31", "2026-12-31", "2027-01-01"), listOf("오늘", "12월 31일", "261231", "내일").map(::read))
+        assertEquals("2027-03-01", read("3/1"))
+        assertEquals("2033-12-28", read("331228"))
+        assertEquals("연도까지 적은 지난 날은 그대로", listOf("2026-12-05", "2026-12-30"), listOf("261205", "어제").map(::read))
+    }
+
+    @Test
     fun stepsGrowWithLength() {
         assertEquals(listOf(5, 60, 70, 210), listOf(0, 55, 60, 180).map { com.jeiel85.daddyweekend.ui.components.nudge(it, true) })
         assertEquals(listOf(0, 55, 60, 180, 0), listOf(5, 60, 70, 210, 0).map { com.jeiel85.daddyweekend.ui.components.nudge(it, false) })
